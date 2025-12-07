@@ -1,0 +1,103 @@
+# GoReleaser configuration for Dev Launcher
+# Documentation: https://goreleaser.com
+
+version: 2
+
+project_name: dev-launcher
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: dev
+    main: ./cmd/dev
+    binary: dev
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w
+      - -X main.version={{.Version}}
+
+archives:
+  - id: default
+    format: tar.gz
+    name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        format: zip
+    files:
+      - LICENSE
+      - README.md
+
+checksum:
+  name_template: "checksums.txt"
+  algorithm: sha256
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-next"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+      - "merge conflict"
+      - Merge pull request
+      - Merge branch
+
+release:
+  github:
+    owner: andresfrei
+    name: dev-launcher
+  draft: false
+  prerelease: auto
+  name_template: "v{{.Version}}"
+
+brews:
+  - name: dev-launcher
+    repository:
+      owner: andresfrei
+      name: homebrew-tap
+    homepage: "https://github.com/andresfrei/dev-launcher"
+    description: "Universal project launcher for developers"
+    license: "MIT"
+    install: |
+      bin.install "dev"
+    test: |
+      system "#{bin}/dev", "--version"
+
+scoops:
+  - name: dev-launcher
+    repository:
+      owner: andresfrei
+      name: scoop-bucket
+    homepage: "https://github.com/andresfrei/dev-launcher"
+    description: "Universal project launcher for developers"
+    license: MIT
+
+nfpms:
+  - id: packages
+    package_name: dev-launcher
+    vendor: Andrés Frei
+    homepage: https://github.com/andresfrei/dev-launcher
+    maintainer: Andrés Frei <contact@andresfrei.com>
+    description: Universal project launcher for developers
+    license: MIT
+    formats:
+      - deb
+      - rpm
+      - apk
+    bindir: /usr/local/bin
+
+announce:
+  skip: true
