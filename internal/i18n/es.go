@@ -86,5 +86,10 @@ func getSpanishTexts() *Texts {
 		PromptEnterNumber: "Ingresa número:",
 		PromptEnterPath:   "Ingresa ruta:",
 		PromptEnterName:   "Ingresa nombre:",
+
+		// Multi-select UI
+		MultiSelectToggle:  "Espacio + número para marcar/desmarcar",
+		MultiSelectConfirm: "Enter para confirmar",
+		MultiSelectPrompt:  "Selección:",
 	}
 }

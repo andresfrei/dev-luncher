@@ -102,6 +102,11 @@ type Texts struct {
 	PromptEnterNumber string
 	PromptEnterPath   string
 	PromptEnterName   string
+
+	// Multi-select UI
+	MultiSelectToggle  string
+	MultiSelectConfirm string
+	MultiSelectPrompt  string
 }
 
 var currentLang Language

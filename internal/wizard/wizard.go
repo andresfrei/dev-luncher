@@ -6,6 +6,7 @@ import (
 	"github.com/andresfrei/dev-launcher/internal/config"
 	"github.com/andresfrei/dev-launcher/internal/i18n"
 	"github.com/andresfrei/dev-launcher/internal/project"
+	"github.com/andresfrei/dev-launcher/internal/runner"
 	"github.com/andresfrei/dev-launcher/internal/ui"
 )
 
@@ -15,13 +16,15 @@ type Editor struct {
 	Command string
 }
 
-// Editores disponibles
-var Editors = []Editor{
-	{Name: "Visual Studio Code", Command: "code"},
-	{Name: "Cursor", Command: "cursor"},
-	{Name: "Windsurf", Command: "windsurf"},
-	{Name: "Zed", Command: "zed"},
-	{Name: "Ninguno", Command: ""},
+// GetEditors returns the list of available editors with i18n-aware labels.
+func GetEditors() []Editor {
+	return []Editor{
+		{Name: i18n.T().WizardEditorVSCode, Command: "code"},
+		{Name: i18n.T().WizardEditorCursor, Command: "cursor"},
+		{Name: i18n.T().WizardEditorWindsurf, Command: "windsurf"},
+		{Name: "Zed", Command: "zed"},
+		{Name: i18n.T().WizardEditorNone, Command: ""},
+	}
 }
 
 // Run ejecuta el wizard de configuración para un proyecto
@@ -71,24 +74,31 @@ func Run(cfg *config.Config, projectName string) (*config.ProjectConfig, error) 
 	return projectConfig, nil
 }
 
-// selectEditor permite seleccionar el editor
+// selectEditor permite seleccionar el editor, mostrando cuales estan instalados
 func selectEditor() string {
 	t := i18n.T()
+	editors := GetEditors()
 
-	options := make([]string, len(Editors))
-	for i, e := range Editors {
-		options[i] = e.Name
+	options := make([]string, len(editors))
+	for i, e := range editors {
+		if e.Command != "" && runner.CheckEditorInstalled(e.Command) {
+			options[i] = fmt.Sprintf("%s (%s)", e.Name, IconCheck)
+		} else {
+			options[i] = e.Name
+		}
 	}
 
 	idx := ui.PromptSelect(t.WizardSelectEditor, options)
-	if idx < 0 || idx >= len(Editors) {
+	if idx < 0 || idx >= len(editors) {
 		return ""
 	}
 
-	return Editors[idx].Command
+	return editors[idx].Command
 }
 
-// selectCommands permite seleccionar los comandos según el tipo de proyecto
+const IconCheck = "✓"
+
+// selectCommands permite seleccionar uno o más comandos según el tipo de proyecto
 func selectCommands(detected project.DetectedProject) []string {
 	t := i18n.T()
 
@@ -101,7 +111,7 @@ func selectCommands(detected project.DetectedProject) []string {
 		return nil
 	}
 
-	// Mostrar scripts disponibles
+	// Mostrar scripts disponibles con multi-select
 	options := make([]string, len(detected.Scripts)+1)
 	for i, s := range detected.Scripts {
 		if s.Command != "" {
@@ -112,38 +122,42 @@ func selectCommands(detected project.DetectedProject) []string {
 	}
 	options[len(detected.Scripts)] = t.WizardCustomCommand
 
-	idx := ui.PromptSelect(t.WizardSelectScript, options)
+	selected := ui.PromptMultiSelect(t.WizardSelectScript, options)
 
-	if idx < 0 {
+	if len(selected) == 0 {
 		return nil
 	}
 
-	// Comando personalizado
-	if idx == len(detected.Scripts) {
-		cmd := ui.Prompt(t.WizardCustomCommand + ":")
-		if cmd != "" {
-			return []string{cmd}
+	var commands []string
+	for _, idx := range selected {
+		// Comando personalizado
+		if idx == len(detected.Scripts) {
+			cmd := ui.Prompt(t.WizardCustomCommand + ":")
+			if cmd != "" {
+				commands = append(commands, cmd)
+			}
+			continue
 		}
-		return nil
+
+		script := detected.Scripts[idx]
+
+		// Construir comando completo según package manager
+		var cmd string
+		switch detected.Type {
+		case project.TypeNodeJS:
+			pm := detected.PackageManager
+			if pm == "" {
+				pm = "npm"
+			}
+			cmd = fmt.Sprintf("%s run %s", pm, script.Name)
+		default:
+			cmd = script.Command
+		}
+
+		commands = append(commands, cmd)
 	}
 
-	// Script seleccionado
-	script := detected.Scripts[idx]
-
-	// Construir comando completo según package manager
-	var cmd string
-	switch detected.Type {
-	case project.TypeNodeJS:
-		pm := detected.PackageManager
-		if pm == "" {
-			pm = "npm"
-		}
-		cmd = fmt.Sprintf("%s run %s", pm, script.Name)
-	default:
-		cmd = script.Command
-	}
-
-	return []string{cmd}
+	return commands
 }
 
 // QuickSetup hace una configuración rápida sin wizard interactivo

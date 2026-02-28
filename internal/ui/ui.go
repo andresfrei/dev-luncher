@@ -26,19 +26,19 @@ var (
 
 // Icons
 const (
-	IconSuccess  = "✓"
-	IconError    = "✗"
-	IconWarning  = "⚠"
-	IconInfo     = "ℹ"
-	IconProject  = "📁"
-	IconRocket   = "🚀"
-	IconConfig   = "⚙"
-	IconEditor   = "📝"
-	IconFolder   = "📂"
-	IconCheck    = "✔"
-	IconUncheck  = "○"
-	IconArrow    = "►"
-	IconDot      = "•"
+	IconSuccess = "✓"
+	IconError   = "✗"
+	IconWarning = "⚠"
+	IconInfo    = "ℹ"
+	IconProject = "📁"
+	IconRocket  = "🚀"
+	IconConfig  = "⚙"
+	IconEditor  = "📝"
+	IconFolder  = "📂"
+	IconCheck   = "✔"
+	IconUncheck = "○"
+	IconArrow   = "►"
+	IconDot     = "•"
 )
 
 // PrintLogo muestra el logo del programa
@@ -107,7 +107,7 @@ func PrintProjectItem(index int, name string, configured bool) {
 // PrintProjectList imprime la lista de proyectos
 func PrintProjectList(projects []string, configured map[string]bool) {
 	if len(projects) == 0 {
-		PrintWarning("No hay proyectos registrados")
+		PrintWarning(i18n.T().MsgNoProjects)
 		return
 	}
 
@@ -197,11 +197,11 @@ func PromptMultiSelect(message string, options []string) []int {
 		}
 
 		fmt.Println()
-		ColorMuted.Println("  Espacio + número para marcar/desmarcar")
-		ColorMuted.Println("  Enter para confirmar")
+		ColorMuted.Printf("  %s\n", i18n.T().MultiSelectToggle)
+		ColorMuted.Printf("  %s\n", i18n.T().MultiSelectConfirm)
 		fmt.Println()
 
-		input := Prompt("Selección:")
+		input := Prompt(i18n.T().MultiSelectPrompt)
 
 		if input == "" {
 			break

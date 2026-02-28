@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"sort"
 
 	"github.com/andresfrei/dev-launcher/internal/i18n"
 )
@@ -106,9 +107,12 @@ func (c *Config) Save() error {
 
 // createDefault crea una configuración por defecto
 func createDefault() (*Config, error) {
+	// Reuse i18n language detection (single source of truth)
+	i18n.Init()
+
 	cfg := &Config{
 		Version:  i18n.Version,
-		Language: detectLanguage(),
+		Language: string(i18n.GetLanguage()),
 		Root:     "",
 		Projects: make(map[string]ProjectConfig),
 	}
@@ -118,24 +122,6 @@ func createDefault() (*Config, error) {
 	}
 
 	return cfg, nil
-}
-
-// detectLanguage detecta el idioma del sistema
-func detectLanguage() string {
-	langVars := []string{"LANG", "LANGUAGE", "LC_ALL", "LC_MESSAGES"}
-
-	for _, v := range langVars {
-		if lang := os.Getenv(v); lang != "" {
-			if len(lang) >= 2 {
-				prefix := lang[:2]
-				if prefix == "es" {
-					return "es"
-				}
-			}
-		}
-	}
-
-	return "en"
 }
 
 // SetRoot establece la carpeta raíz
@@ -198,12 +184,13 @@ func (c *Config) GetProjectPath(name string) string {
 	return filepath.Join(c.Root, name)
 }
 
-// GetProjectNames retorna la lista de nombres de proyectos
+// GetProjectNames retorna la lista de nombres de proyectos en orden alfabético
 func (c *Config) GetProjectNames() []string {
 	names := make([]string, 0, len(c.Projects))
 	for name := range c.Projects {
 		names = append(names, name)
 	}
+	sort.Strings(names)
 	return names
 }
 

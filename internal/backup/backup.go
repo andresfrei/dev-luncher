@@ -141,7 +141,7 @@ func ListBackups(dir string) ([]string, error) {
 		}
 		name := entry.Name()
 		// Filtrar solo archivos de backup
-		if len(name) > 5 && name[:13] == "dev-launcher-" && filepath.Ext(name) == ".json" {
+		if len(name) >= 13 && name[:13] == "dev-launcher-" && filepath.Ext(name) == ".json" {
 			backups = append(backups, filepath.Join(dir, name))
 		}
 	}

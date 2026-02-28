@@ -86,5 +86,10 @@ func getEnglishTexts() *Texts {
 		PromptEnterNumber: "Enter number:",
 		PromptEnterPath:   "Enter path:",
 		PromptEnterName:   "Enter name:",
+
+		// Multi-select UI
+		MultiSelectToggle:  "Enter number to toggle selection",
+		MultiSelectConfirm: "Enter to confirm",
+		MultiSelectPrompt:  "Selection:",
 	}
 }

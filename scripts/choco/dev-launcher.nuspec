@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.chocolatey.org/package/2015">
+  <metadata>
+    <id>dev-launcher</id>
+    <!-- This version is a placeholder and will be updated by CI -->
+    <version>2.0.0</version>
+    <title>Dev Launcher</title>
+    <authors>Andres Frei</authors>
+    <owners>andresfrei</owners>
+    <projectUrl>https://github.com/andresfrei/dev-launcher</projectUrl>
+    <licenseUrl>https://github.com/andresfrei/dev-launcher/blob/main/LICENSE</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <description>Universal project launcher for developers. Manage and launch your development projects from a single command.</description>
+    <summary>Universal project launcher for developers</summary>
+    <tags>dev launcher cli project-manager developer-tools</tags>
+    <packageSourceUrl>https://github.com/andresfrei/dev-launcher</packageSourceUrl>
+    <bugTrackerUrl>https://github.com/andresfrei/dev-launcher/issues</bugTrackerUrl>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

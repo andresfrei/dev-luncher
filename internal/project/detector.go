@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 // ProjectType representa el tipo de proyecto detectado
@@ -218,7 +219,7 @@ func detectPythonPackageManager(projectPath string) string {
 	if hasFile(projectPath, "poetry.lock") || hasFile(projectPath, "pyproject.toml") {
 		// Verificar si es poetry
 		data, err := os.ReadFile(filepath.Join(projectPath, "pyproject.toml"))
-		if err == nil && contains(string(data), "[tool.poetry]") {
+		if err == nil && strings.Contains(string(data), "[tool.poetry]") {
 			return "poetry"
 		}
 	}
@@ -237,13 +238,13 @@ func detectPythonFramework(projectPath string) string {
 	reqPath := filepath.Join(projectPath, "requirements.txt")
 	if data, err := os.ReadFile(reqPath); err == nil {
 		content := string(data)
-		if contains(content, "fastapi") {
+		if strings.Contains(content, "fastapi") {
 			return "fastapi"
 		}
-		if contains(content, "flask") {
+		if strings.Contains(content, "flask") {
 			return "flask"
 		}
-		if contains(content, "django") {
+		if strings.Contains(content, "django") {
 			return "django"
 		}
 	}
@@ -254,10 +255,10 @@ func detectPythonFramework(projectPath string) string {
 		for _, filename := range []string{"app.py", "main.py"} {
 			if data, err := os.ReadFile(filepath.Join(projectPath, filename)); err == nil {
 				content := string(data)
-				if contains(content, "FastAPI") {
+				if strings.Contains(content, "FastAPI") {
 					return "fastapi"
 				}
-				if contains(content, "Flask") {
+				if strings.Contains(content, "Flask") {
 					return "flask"
 				}
 			}
@@ -357,21 +358,4 @@ func getDockerScripts(projectPath string) []Script {
 	}
 
 	return scripts
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
-// HELPERS
-// ═══════════════════════════════════════════════════════════════════════════
-
-func contains(s, substr string) bool {
-	return len(s) >= len(substr) && (s == substr || len(s) > 0 && containsImpl(s, substr))
-}
-
-func containsImpl(s, substr string) bool {
-	for i := 0; i <= len(s)-len(substr); i++ {
-		if s[i:i+len(substr)] == substr {
-			return true
-		}
-	}
-	return false
 }
